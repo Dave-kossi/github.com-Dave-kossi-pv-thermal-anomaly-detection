@@ -1,0 +1,14 @@
+# Donnees et resultats (non versionnes)
+images/*
+!images/.gitkeep
+*_out/
+donnees_report.md
+rapport_out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Streamlit
+.streamlit/secrets.toml
