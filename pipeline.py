@@ -23,6 +23,7 @@ RACINE = Path(__file__).resolve().parent
 SEV_ORDER = {"elevee": 0, "moderee": 1, "faible": 2}
 SEV_COLOR = {"elevee": (220, 38, 38), "moderee": (234, 120, 12), "faible": (250, 204, 21)}
 ALERT_COLOR = (160, 160, 160)
+NOM_SEV = {"elevee": "élevée", "moderee": "modérée", "faible": "faible"}
 
 
 class MathDetector:
@@ -162,24 +163,24 @@ def rapport_deterministe(f):
     alert = [a for a in an if a["alerte_contraste_faible"] or a["alerte_hors_module"]]
     sev = {s: sum(a["severite_relative"] == s for a in ok) for s in ("elevee", "moderee", "faible")}
     L = [f"# Rapport d'inspection thermographique — {f['image']}", ""]
-    L += ["## Synthese", ""]
+    L += ["## Synthèse", ""]
     if not an:
-        L += ["Aucune anomalie n'a ete detectee sur cette image au seuil de detection retenu.", ""]
+        L += ["Aucune anomalie n'a été détectée sur cette image au seuil de détection retenu.", ""]
     else:
         top = max(ok, key=lambda a: a["contraste_z"]) if ok else None
-        L += [f"{len(an)} anomalie(s) detectee(s), dont {len(ok)} mesuree(s) de facon fiable "
-              f"({sev['elevee']} de severite relative elevee, {sev['moderee']} moderee, {sev['faible']} faible)."
-              + (f" La plus marquee est l'anomalie n° {top['numero']} (contraste z = {_fmt(top['contraste_z'])})."
+        L += [f"{len(an)} anomalie(s) détectée(s), dont {len(ok)} mesurée(s) de façon fiable "
+              f"({sev['elevee']} de sévérité relative élevée, {sev['moderee']} modérée, {sev['faible']} faible)."
+              + (f" La plus marquée est l'anomalie n° {top['numero']} (contraste z = {_fmt(top['contraste_z'])})."
                  if top else ""), ""]
-    L += ["## Priorites d'intervention", ""]
+    L += ["## Priorités d'intervention", ""]
     if ok:
         for i, a in enumerate(ok, 1):
-            et = f", etendue d'environ {_fmt(a['etendue_cellules'], 2)} cellule(s)" if a["etendue_cellules"] is not None else ""
+            et = f", étendue d'environ {_fmt(a['etendue_cellules'], 2)} cellule(s)" if a["etendue_cellules"] is not None else ""
             L.append(f"{i}. Anomalie n° {a['numero']} : contraste z = {_fmt(a['contraste_z'])} "
-                     f"(severite relative {a['severite_relative']}){et}, {a['position']}.")
+                     f"(sévérité relative {NOM_SEV.get(a['severite_relative'], a['severite_relative'])}){et}, {a['position']}.")
     else:
-        L.append("Aucune anomalie fiable a prioriser.")
-    L += ["", "## Anomalies a confirmer", ""]
+        L.append("Aucune anomalie fiable à prioriser.")
+    L += ["", "## Anomalies à confirmer", ""]
     if alert:
         for a in alert:
             why = " et ".join(w for w, k in (("contraste faible", "alerte_contraste_faible"),
@@ -188,11 +189,11 @@ def rapport_deterministe(f):
     else:
         L.append("Aucune.")
     L += ["", "## Limites", "",
-          "Les mesures sont relatives au module voisin (contraste z), sans donnees radiometriques : aucune temperature "
-          "en degres ni diagnostic de cause n'est etabli. Une verification sur site est recommandee pour les "
+          "Les mesures sont relatives au module voisin (contraste z), sans données radiométriques : aucune température "
+          "en degrés ni diagnostic de cause n'est établi. Une vérification sur site est recommandée pour les "
           "anomalies prioritaires." + ("" if f["palette_fiable"] else
                                          " La palette de couleurs de cette image est mal reconnue : les mesures "
-                                         "sont a prendre avec prudence."), ""]
+                                         "sont à prendre avec prudence."), ""]
     return "\n".join(L)
 
 
